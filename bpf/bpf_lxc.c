@@ -1906,6 +1906,10 @@ ipv6_policy(struct __ctx_buff *ctx, struct ipv6hdr *ip6, __u32 src_label,
 	}
 
 	if (ret == CT_NEW) {
+		if (NODEPORT_ENABLED)
+			ct_state_new.node_port =
+				ct_has_nodeport_egress_entry6(get_ct_map6(tuple),
+							      tuple, NULL, false);
 		ct_state_new.src_sec_id = src_label;
 		ct_state_new.from_tunnel = from_tunnel;
 		ct_state_new.proxy_redirect = *proxy_port > 0;
@@ -2204,7 +2208,7 @@ ipv4_policy(struct __ctx_buff *ctx, struct iphdr *ip4, __u32 src_label,
 	}
 
 	if (ret == CT_NEW) {
-		if (NODEPORT_ENABLED && CONFIG(srv6_cfg).enable)
+		if (NODEPORT_ENABLED)
 			ct_state_new.node_port =
 				ct_has_nodeport_egress_entry4(get_ct_map4(tuple),
 							      tuple, NULL, false);
